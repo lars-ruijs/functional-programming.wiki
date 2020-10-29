@@ -170,3 +170,18 @@ for (const vak in leuksteVak) {
 In the if/else-statement I've set conditions that use `includes()` to check if the value contains (a part of) the name of a subject. If that's true,  `.splice()` will replace the value with a formal name of the subject. 
 <br><br>
 Using this for-loop I've replaced the variants of "front-end development",  "inleiding programmeren", "HCI", "maatschappij en interactie", "project visual", "visual interface design", "project individueel 1", "project web" and "webapplicaties".
+
+## Moving functions down
+During my first feedback conversation with Laurens, I was told that it was better to move the functions that perform something all the way down and place calling the functions at the top of the code. This way the code remains clear and not all functions and their execution are mixed up. I did have to describe a number of functions from anonymous arrow functions to 'normal' functions, so you can call the functions before they are declared. I have also changed the names of the functions and parameters so that they are clearer.
+<br>
+```js
+const maakSchonerNummer = (dataSleutel) => deData.map(nummer => +nummer[dataSleutel] || 0);
+```
+
+Is now: 
+```js
+function getNumbers(columnName) {
+    return deData.map(surveyObject => +surveyObject[columnName] || 0);
+}
+```
+
