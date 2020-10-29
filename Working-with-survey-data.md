@@ -170,7 +170,7 @@ for (const vak in leuksteVak) {
 In the if/else-statement I've set conditions that use `includes()` to check if the value contains (a part of) the name of a subject. If that's true,  `.splice()` will replace the value with a formal name of the subject. 
 <br><br>
 Using this for-loop I've replaced the variants of "front-end development",  "inleiding programmeren", "HCI", "maatschappij en interactie", "project visual", "visual interface design", "project individueel 1", "project web" and "webapplicaties".
-
+<br><br>
 ## Moving functions down
 During my first feedback conversation with Laurens, I was told that it was better to move the functions that perform something all the way down and place calling the functions at the top of the code. This way the code remains clear and not all functions and their execution are mixed up. I did have to describe a number of functions from anonymous arrow functions to 'normal' functions, so you can call the functions before they are declared. I have also changed the names of the functions and parameters so that they are clearer.
 <br>
@@ -184,4 +184,66 @@ function getNumbers(columnName) {
     return deData.map(surveyObject => +surveyObject[columnName] || 0);
 }
 ```
+<br>
+## Cleaning coordinate data
+I have tried to clean up as much as possible of the coordinate data from the column 'geboorteplaats'. First of all I use the earlier created function filterEmptyStrings() to get an array without empty coordinates data. 
+
+```js
+const dirtyCoordinates = filterEmptyStrings("geboorteplaats");
+
+function filterEmptyStrings(columnName) {
+    return deData.map(surveyObject => surveyObject[columnName].toLowerCase()).filter(isEmpty);
+}
+```
+<br><br>
+After that I made a new function that will clean up the coordinates. In my first attempt I thought that the coordinates written with grade indication (like "52°17'39.2 "N 4°57'30.3 "E") can easily be converted to latitude and longitude by removing the foreign characters and splitting them into lat and long. I found out during my Support group standup that this could not be done just like that. The coordinates had to be converted. Luckily I found out online how to do this. The function below checks whether the obtained coordinates have to be converted. The degree indicators, quotes, etc. are removed, using `.replace()`. Then a string like `"52 17 39.2 4 57 30.3"` is created. This string is divided into pieces (using `split()`) and then converted to an array of numbers (using `map()`). These numbers are then passed on to another function that converts them to an object with separate latitude and longitude. This object is then placed in an empty array. 
+
+```js
+function getCoordinates(dirtyCoordinates) {
+    const coordinatesArray = [];
+
+    for (const coor in dirtyCoordinates) {
+       
+        //Check if the coordinates are in a 'Degree, Minutes, Seconds'-format
+        //Then: Replace the quotes and degrees by using .replace
+        //RegEx code adapted from: https://stackoverflow.com/questions/7760262/replace-both-double-and-single-quotes-in-javascript-string
+        if (dirtyCoordinates[coor].includes("'")) {
+            const schoner = dirtyCoordinates[coor]
+            .replace(/["EN]+/g, "")
+            .replace(/[°']+/g, " ")
+            .split(" ");
+            const dms = schoner.map(a => parseFloat(a));    
+            coordinatesArray.push(convertDMS2DD(dms[0], dms[1], dms[2], dms[3], dms[4], dms[5])); //Convert to lat/long
+    }
+```
+<br><br>
+The function that converts the coordinates that are in a 'Degree, Minutes, Seconds'-format:
+
+```js
+//Covert coordinates that are in a 'Degree, Minutes, Seconds'-format to a usable lat and long format
+//Code adapted from: https://stackoverflow.com/questions/1140189/converting-latitude-and-longitude-to-decimal-values
+function convertDMS2DD(latDegrees, latMinutes, latSeconds, longDegrees, longMinutes, longSeconds) {
+    const ddLat = latDegrees + latMinutes/60 + latSeconds/(60*60);
+    const ddLong = longDegrees + longMinutes/60 + longSeconds/(60*60);
+    const obj = {lat: ddLat.toFixed(6), long: ddLong.toFixed(6)};
+    return obj;
+}
+```
+<br><br>
+The other coordinates that do not contain grades, but only need to be split, use the code below. It checks if the coordinates are long enough (values smaller than 10 characters cannot contain both a latitude and longitude). It also checks if there are no letters in it and if it contains a space (this is what I use for splitting). Coordinates that contain parentheses are cleaned, then the string is split and placed in an object with latitude and longitude. 
+
+```js
+        //Check if the remaining coordinates are longer than 10 characters, they don't contain any letters (using test()) and it includes a space.
+        //Letter checking code adapted from: https://stackoverflow.com/questions/23476532/check-if-string-contains-only-letters-in-javascript/23476587
+        //Extra information about test() used from https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test
+        else if (dirtyCoordinates[coor].length > 10 && /[a-z]+/g.test(dirtyCoordinates[coor]) == false && dirtyCoordinates[coor].includes(" ")) {
+            const schoner = dirtyCoordinates[coor]
+            .replace(/[()]+/g, "");
+            const output = schoner.split(". ");
+            const object = {lat: output[0], long: output[1]};
+            coordinatesArray.push(object);
+        }
+```
+
+The result is an array of objects containing clean coordinates. This array contains 11 less coordinates than the 'dirty' array that was used before cleaning. This has to do with the fact that some of the coordinates were incomplete, for example where only a latitude was filled in or where grade indicators or quotes were missing. 
 
