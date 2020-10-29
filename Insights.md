@@ -12,4 +12,17 @@ To find an interesting research question on the subject of the car in the city, 
 6. Do P+R parking spaces at stations attract more train passengers? 
 7. Can disabled people still park close to a city?
 
-From these questions I want to select a good research question, by possibly combining multiple questions or by specifying a specific question. 
+## New Research question
+The original research question I had, was not good. So I now have a new research question, including some sub-questions:
+
+**How are Park & Ride locations distributed across the Netherlands?**
+
+With this question I have thought of several subquestions, which focus more deeply on the subject of Park & Ride locations:
+- How far are the P+R locations from the city center?
+- Which municipality has the most P+R locations?
+- What are the largest P+R locations in the Netherlands?
+- Do the P+R locations offer facilities for the disabled?
+- Are the number of P+R locations in the Netherlands increasing?
+- Which P+R locations offer a connection to a train station?
+
+Please see my [Readme page](https://github.com/lars-ruijs/functional-programming) for more details about my concept. 
