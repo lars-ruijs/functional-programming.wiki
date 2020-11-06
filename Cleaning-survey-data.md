@@ -185,6 +185,7 @@ function getNumbers(columnName) {
 }
 ```
 <br>
+
 ## Cleaning coordinate data
 I have tried to clean up as much as possible of the coordinate data from the column 'geboorteplaats'. First of all I use the earlier created function filterEmptyStrings() to get an array without empty coordinates data. 
 
